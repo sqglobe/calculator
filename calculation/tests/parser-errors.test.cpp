@@ -1,65 +1,31 @@
 #include "parser.hpp"
 
 #include <gtest/gtest.h>
+
 #include <stdexcept>
 #include <string>
 
-TEST(ParserTest, DivisionByZero) {
-  const std::string in = "5 / 0";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
+namespace {
+class ParserErrorTest : public testing::TestWithParam<std::string> {};
+}  // namespace
+
+TEST_P(ParserErrorTest, CheckTheInvalidString) {
+  const auto& line = GetParam();
+  const auto evaluate = [&line] { return Parser(line).evaluate(); };
   EXPECT_THROW(evaluate(), std::runtime_error);
 }
 
-TEST(ParserTest, DivisionByComputedZero) {
-  const std::string in = "12 / (3 - 3)";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
+INSTANTIATE_TEST_SUITE_P(DivisionByZero, ParserErrorTest,
+                         testing::Values("5 / 0", "12 / (3 - 3)"));
 
-TEST(ParserTest, EmptyInput) {
-  const std::string in = "";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
+INSTANTIATE_TEST_SUITE_P(EmptyInput, ParserErrorTest,
+                         testing::Values("", " \t\n "));
 
-TEST(ParserTest, WhitespaceOnlyInput) {
-  const std::string in = " \t\n ";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
+INSTANTIATE_TEST_SUITE_P(InvalidOperands, ParserErrorTest,
+                         testing::Values("3 + abc", "4 +"));
 
-TEST(ParserTest, NonNumericOperand) {
-  const std::string in = "3 + abc";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
+INSTANTIATE_TEST_SUITE_P(InvalidOperators, ParserErrorTest,
+                         testing::Values("4 2", "2 + * 3"));
 
-TEST(ParserTest, MissingOperand) {
-  const std::string in = "4 +";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
-
-TEST(ParserTest, MissingOperator) {
-  const std::string in = "4 2";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
-
-TEST(ParserTest, InvalidOperatorSequence) {
-  const std::string in = "2 + * 3";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
-
-TEST(ParserTest, MissingClosingParenthesis) {
-  const std::string in = "(1 + 2";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
-
-TEST(ParserTest, UnexpectedClosingParenthesis) {
-  const std::string in = "1 + 2)";
-  const auto evaluate = [&in] { return Parser(in).evaluate(); };
-  EXPECT_THROW(evaluate(), std::runtime_error);
-}
+INSTANTIATE_TEST_SUITE_P(UnmatchedParentheses, ParserErrorTest,
+                         testing::Values("(1 + 2", "1 + 2)"));
