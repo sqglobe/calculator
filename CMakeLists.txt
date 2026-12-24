@@ -8,6 +8,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Add integration with ctest
 include(CTest)
 
+enable_testing()
+
 # Add project subfolder with modules defined there
-add_subdirectory(main)
 add_subdirectory(calculation)
+add_subdirectory(main)

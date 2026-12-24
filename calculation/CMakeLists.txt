@@ -1,12 +1,5 @@
-add_library(calculation STATIC
-  src/parser.cpp
-)
+add_subdirectory(src)
 
-target_sources(calculation
-  PUBLIC
-   FILE_SET HEADERS
-   BASE_DIRS 
-     src/include
-   FILES
-      src/include/parser.hpp
-)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
